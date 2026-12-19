@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keybox Core Browser Tests</title>
+</head>
+<body>
+  <pre id="result">running</pre>
+  <script src=".tmp-core/browser-fixture.js"></script>
+  <script src="../module/webroot/assets/keybox-core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var lines = [];
+      var passed = 0, failed = 0;
+      var fx = window.__KBX_FIXTURE__;
+      function check(name, condition, detail) {
+        if (condition) { passed++; lines.push("PASS  " + name); }
+        else { failed++; lines.push("FAIL  " + name + (detail ? " :: " + detail : "")); }
+      }
+      function xml(device, cert, keyKind, certCount) {
+        var key = keyKind === "pkcs8" ? "-----BEGIN PRIVATE KEY-----\nSECRET-PRIVATE-MARKER\n-----END PRIVATE KEY-----" :
+          "-----BEGIN EC PRIVATE KEY-----\nSECRET-PRIVATE-MARKER\n-----END EC PRIVATE KEY-----";
+        var copies = "";
+        for (var i = 0; i < (certCount || 1); i++) copies += '<Certificate format="pem">' + cert + "</Certificate>";
+        return '<?xml version="1.0"?><AndroidAttestation><NumberOfKeyboxes>1</NumberOfKeyboxes><Keybox DeviceID="' + device +
+          '"><Key algorithm="ecdsa"><PrivateKey format="pem">' + key + "</PrivateKey><CertificateChain><NumberOfCertificates>" +
+          (certCount || 1) + "</NumberOfCertificates>" + copies + "</CertificateChain></Key></Alignment></Keybox></AndroidAttestation>";
+      }
+      function validXml(device) {
+        return '<?xml version="1.0"?><AndroidAttestation><NumberOfKeyboxes>1</NumberOfKeyboxes><Keybox DeviceID="' + device +
+          '"><Key algorithm="ecdsa"><PrivateKey format="pem">-----BEGIN EC PRIVATE KEY-----\nSECRET-PRIVATE-MARKER\n-----END EC PRIVATE KEY-----</PrivateKey><CertificateChain><NumberOfCertificates>1</NumberOfCertificates><Certificate format="pem">' +
+          fx.certPem + "</Certificate></CertificateChain></Key></Keybox></AndroidAttestation>";
+      }
+
+      try {
+        var doc = validXml("TEST-DEVICE");
+        var good = KeyboxCore.inspectKeyboxXml(doc, new Map());
+        check("valid XML with empty revocation list is valid", good.state === "valid", good.state + " " + good.detail);
+        check("serial extracted from real X.509 DER", good.serials.length === 1 && good.serials[0] === fx.serial, JSON.stringify(good.serials));
+        check("certificate count and node count agree", good.certificateCount === 1 && good.certificates.length === 1, String(good.certificateCount));
+        check("DeviceID metadata extracted", good.metadata.deviceIds[0] === "TEST-DEVICE", JSON.stringify(good.metadata));
+        check("SEC1 EC private key type detected without exposing content", good.metadata.privateKeyKind === "sec1-ec" && good.metadata.privateKeyCount === 1);
+        check("expiry and remaining days populated", !!good.expiry && good.remainingDays > 43 && good.remainingDays < 47, good.remainingDays);
+        check("raw XML result has no private key field", !Object.prototype.hasOwnProperty.call(good, "xml"));
+
+        var unknown = KeyboxCore.inspectKeyboxXml(doc, null);
+        check("missing status list makes unexpired keybox unknown", unknown.state === "unknown" && /吊销列表/.test(unknown.detail), unknown.state);
+
+        var revokedMap = new Map([[fx.serial, { status: "REVOKED", reason: "TEST" }]]);
+        var revoked = KeyboxCore.inspectKeyboxXml(doc, revokedMap);
+        check("listed serial is revoked with match details", revoked.state === "revoked" && revoked.matches.length === 1 && revoked.matches[0].status === "REVOKED", revoked.state);
+
+        var expired = KeyboxCore.inspectKeyboxXml(validXml("EXPIRED").replace(fx.certPem, fx.expiredPem), new Map());
+        check("past notAfter is expired even when status list is empty", expired.state === "expired", expired.state + " " + expired.detail);
+
+        var malformed = KeyboxCore.inspectKeyboxXml("<AndroidAttestation><Keybox>", new Map());
+        check("malformed XML is invalid", malformed.state === "invalid", malformed.state);
+        var noXml = KeyboxCore.inspectKeyboxXml("hello", new Map());
+        check("non-XML text is invalid", noXml.state === "invalid", noXml.state);
+        var noCert = KeyboxCore.inspectKeyboxXml(doc.replace(/<Certificate format="pem">[\s\S]*?<\/Certificate>/, ""), new Map());
+        check("missing Certificate elements is invalid", noCert.state === "invalid" && /Certificate/.test(noCert.detail), noCert.state);
+        var badCert = KeyboxCore.inspectKeyboxXml(doc.replace(fx.certPem, "AAAA"), new Map());
+        check("undecodable certificate is invalid", badCert.state === "invalid", badCert.state);
+        var partial = KeyboxCore.inspectKeyboxXml(doc.replace("</CertificateChain>", '<Certificate format="pem">AAAA</Certificate></CertificateChain>'), new Map());
+        check("partially unreadable chain is unknown, not valid", partial.state === "unknown" && partial.errors.length > 0, partial.state + " " + partial.errors.join(";"));
+
+        var pk = KeyboxCore.inspectKeyboxXml(doc.replace(/-----BEGIN EC PRIVATE KEY-----[\s\S]*?-----END EC PRIVATE KEY-----/, "-----BEGIN PRIVATE KEY-----\nSECRET\n-----END PRIVATE KEY-----"), new Map());
+        check("PKCS#8 private key kind detected for warning", pk.metadata.privateKeyKind === "pkcs8", pk.metadata.privateKeyKind);
+        var missingKey = KeyboxCore.inspectKeyboxXml(doc.replace(/<PrivateKey[\s\S]*?<\/PrivateKey>/, ""), new Map());
+        check("missing private key is still visible to UI gate", missingKey.metadata.privateKeyCount === 0);
+        var twoCertsXml = doc.replace("</CertificateChain>", '<Certificate format="pem">' + fx.certPem + "</Certificate></CertificateChain>");
+        var two = KeyboxCore.inspectKeyboxXml(twoCertsXml, new Map());
+        check("two certificate nodes are counted as two", two.certificateCount === 2 && two.state === "valid", String(two.certificateCount));
+
+        var preview = KeyboxCore.sanitizeXmlPreview(doc);
+        check("preview hides private-key marker", preview.indexOf("SECRET-PRIVATE-MARKER") === -1 && preview.indexOf("[已隐藏：私钥内容]") !== -1);
+        check("preview keeps public certificate visible", preview.indexOf("BEGIN CERTIFICATE") !== -1);
+        check("preview keeps useful metadata", preview.indexOf("TEST-DEVICE") !== -1);
+      } catch (error) {
+        failed++;
+        lines.push("FAIL  uncaught exception :: " + (error && error.stack ? error.stack : error));
+      }
+      lines.push("");
+      lines.push("RESULT: " + passed + " passed, " + failed + " failed");
+      document.getElementById("result").textContent = lines.join("\n");
+    })();
+  </script>
+</body>
+</html>

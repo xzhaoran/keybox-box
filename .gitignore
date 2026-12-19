@@ -1,0 +1,5 @@
+tests/.tmp-shell/
+__pycache__/
+*.pyc
+*.log
+tools/applist/build/

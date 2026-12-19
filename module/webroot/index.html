@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1020">
+  <title>Keybox Box</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <p class="kicker">INTEGRITY BOX · 独立提取</p>
+          <h1>Keybox Box</h1>
+        </div>
+      </div>
+      <button class="connection-pill" id="connection-pill" type="button" aria-label="查看连接说明">
+        <span class="dot"></span><span id="connection-text">检测中</span>
+      </button>
+    </header>
+
+    <main id="main-content">
+      <section class="view is-active" id="view-overview" data-view="overview" aria-labelledby="title-overview">
+        <h2 class="sr-only" id="title-overview">Keybox 概览</h2>
+        <div id="bridge-banner"></div>
+        <div id="overview-hero" class="hero-slot" aria-live="polite"></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DESTINATIONS</p>
+            <h2>管理目标</h2>
+          </div>
+          <button class="icon-button" id="refresh-all" type="button" aria-label="刷新全部状态" title="刷新全部状态"></button>
+        </div>
+        <div id="target-list" class="target-list" aria-live="polite"></div>
+        <div id="status-list-card"></div>
+        <aside class="scope-note">
+          <div class="scope-note-icon" data-icon="info" aria-hidden="true"></div>
+          <div>
+            <strong>只接管 Keybox 文件</strong>
+            <p>不修改系统属性、应用目标列表、Zygisk 或框架；不会自动删除 attestation 引擎的缓存密钥数据库。</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="view" id="view-import" data-view="import" aria-labelledby="title-import" hidden>
+        <div class="page-heading">
+          <p class="eyebrow">LOCAL KEYBOX</p>
+          <h2 id="title-import">导入本地文件</h2>
+          <p>先离线解析 XML、证书有效期和吊销状态，再由你选择目标并确认安装。</p>
+        </div>
+
+        <div class="card upload-card">
+          <div class="upload-visual" data-icon="file" aria-hidden="true"></div>
+          <div class="upload-copy">
+            <strong>选择任意目录中的 XML Keybox</strong>
+            <p>文件只写入本模块的私有暂存区；安装前不会改动任何模块目录。</p>
+          </div>
+          <input id="file-input" type="file" accept=".xml,text/xml,application/xml" hidden>
+          <button class="button primary" id="pick-file" type="button">
+            <span data-icon="upload" aria-hidden="true"></span><span>选择 XML 文件</span>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DOWNLOADS</p>
+            <h2>Download 文件夹</h2>
+          </div>
+          <button class="text-button" id="rescan-local" type="button">重新扫描</button>
+        </div>
+        <p class="section-hint">扫描 <code>/sdcard/Download</code> 及其子目录，最多列出前 30 个 XML。点击文件即可检查并确认安装。</p>
+        <div id="local-list" class="stack-list" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="view-online" data-view="online" aria-labelledby="title-online" hidden>
+        <div class="page-heading">
+          <p class="eyebrow">FETCH TO STAGING</p>
+          <h2 id="title-online">在线获取</h2>
+          <p>下载只会进入私有暂存区。每个来源的载荷下载后都会重新解析；真正安装仍需单独确认，失败不会覆盖暂存区里已有的文件。</p>
+        </div>
+        <div id="online-list" class="source-list"></div>
+        <div class="notice amber">
+          <span data-icon="alert" aria-hidden="true"></span>
+          <p>在线 Keybox 来自第三方或上游归档，可能被吊销、过期或随时失效。本模块不保证其可用性，也不会在开机、刷入或 Action 时自动下载。</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-backups" data-view="backups" aria-labelledby="title-backups" hidden>
+        <div class="page-heading">
+          <p class="eyebrow">PRIVATE BACKUPS</p>
+          <h2 id="title-backups">备份与恢复</h2>
+          <p>每次覆盖或恢复前，当前目标文件都会备份到模块私有目录。恢复本身也会先备份当前文件，因此可以反向恢复。</p>
+        </div>
+        <div class="backup-summary" id="backup-summary"></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SNAPSHOTS</p>
+            <h2>历史快照</h2>
+          </div>
+          <button class="text-button" id="reload-backups" type="button">刷新</button>
+        </div>
+        <div id="backup-list" class="stack-list" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="view-settings" data-view="settings" aria-labelledby="title-settings" hidden>
+        <div class="page-heading">
+          <p class="eyebrow">ENGINE &amp; TOOLS</p>
+          <h2 id="title-settings">设置</h2>
+          <p>选择实际使用的引擎作为唯一主目标。专属工具只跟随当前主引擎显示，不会混用，也不会同时出现。</p>
+        </div>
+        <div id="engine-settings" class="stack-list" aria-live="polite"></div>
+        <div id="settings-tools" class="stack-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="主导航">
+      <button class="tab is-active" data-tab="overview" type="button" aria-current="page">
+        <span data-icon="home" aria-hidden="true"></span><span>概览</span>
+      </button>
+      <button class="tab" data-tab="import" type="button">
+        <span data-icon="upload" aria-hidden="true"></span><span>导入</span>
+      </button>
+      <button class="tab" data-tab="online" type="button">
+        <span data-icon="cloud" aria-hidden="true"></span><span>获取</span>
+      </button>
+      <button class="tab" data-tab="backups" type="button">
+        <span data-icon="archive" aria-hidden="true"></span><span>备份</span>
+      </button>
+      <button class="tab" data-tab="settings" type="button">
+        <span data-icon="gear" aria-hidden="true"></span><span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+
+  <noscript>
+    <div class="noscript">Keybox Box 的界面需要启用 JavaScript。</div>
+  </noscript>
+
+  <script src="assets/keybox-core.js"></script>
+  <script src="assets/bridge.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
