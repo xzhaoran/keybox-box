@@ -172,3 +172,17 @@ sh /data/adb/modules/keybox-box/bin/keyboxctl restore tricky 20261219-221500.xml
 - 真机只有 bszip 内置备用且快照判定已吊销；没有证据表明 OH MY KEYMINT 已加载该备用。没有验证任何真实 Keybox 的 Play Integrity 或新 Keybox 是否被 attestation 引擎接受。
 
 遇到异常先看 `/data/adb/keybox-box/keybox.log`、Root 管理器模块日志和实际目标文件；不要先清备份或反复覆盖。保留现场、具体退出码和错误文本再定位。
+
+## 9. 致谢
+
+感谢以下项目作者与维护者的开源工作，为本项目提供了上游基础、技术参考或设计灵感：
+
+- **MeowDump** — [Integrity-Box](https://github.com/MeowDump/Integrity-Box)：Keybox Box 的上游基础项目；本项目基于其 v54 发行版独立拆分和改写，并遵循相应开源许可证。
+- **5ec1cff** — [TrickyStore](https://github.com/5ec1cff/TrickyStore)：感谢 TrickyStore 项目及其维护工作，本项目在引擎识别和目标管理中参考了相关生态约定。
+- **Yurii0307** — [yurikey](https://github.com/Yurii0307/yurikey)：提供可选的第三方 Keybox 来源入口；本项目仅在用户主动操作时引用其远程下载地址。
+- **YuKongA** — [miuix-vue](https://github.com/YuKongA/miuix-vue)：MIUIX 主题设计 token 与配色参考。
+- **zdhxiong** — [mdui](https://github.com/zdhxiong/mdui)：Material 3 色彩角色与视觉设计参考。
+
+同时感谢 Android Root、KernelSU、KeyMint/TEE 与开源安全工具社区的开发者和测试者。若有遗漏或归属信息需要修正，欢迎通过 Issue 提出。
+
+以上致谢不代表这些项目或作者参与了 Keybox Box 的开发，也不表示其对本项目提供官方背书。各项目的代码、商标与许可证仍归其原作者或维护组织所有；具体来源与复用范围以 `module/NOTICE.md` 为准。
