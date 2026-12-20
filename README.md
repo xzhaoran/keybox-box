@@ -2,6 +2,14 @@
 
 **语言 / Language:** 简体中文 | [English](README_EN.md)
 
+<p align="center">
+  <img src="Screenshot_2026-12-21-00-44-46-880_com.sukisu.nova.jpg" width="320" alt="MIUIX dark mode — invalid status" />
+  <img src="Screenshot_2026-12-21-00-45-15-753_com.sukisu.nova.jpg" width="320" alt="Material light mode — valid status" />
+</p>
+<p align="center">
+  <sub>MIUIX 深色模式 · 失效状态　|　Material 浅色模式 · 有效状态</sub>
+</p>
+
 从 Integrity Box v54 拆出的非官方衍生版（GPL-3.0-or-later）。模块 ID 是 `keybox-box`，状态目录是 `/data/adb/keybox-box`；不依赖 `integrity-box` 或 `/data/adb/Box-Brain`。原版两个 ZIP 均未被修改。
 
 **当前版本：** `v1.5.2`（MIUIX / Material 双主题、内嵌 Tricky Addon 仓库与备份删除功能）。  
