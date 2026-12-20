@@ -1,11 +1,10 @@
-# Keybox Box v1.2.0 — 独立 Keybox 管理器
+# Keybox Box v1.5.2 — 独立 Keybox 管理器
 
 从 Integrity Box v54 拆出的非官方衍生版（GPL-3.0-or-later）。模块 ID 是 `keybox-box`，状态目录是 `/data/adb/keybox-box`；不依赖 `integrity-box` 或 `/data/adb/Box-Brain`。原版两个 ZIP 均未被修改。
 
-**可刷入包：** `dist/keybox-box-v1.2.0.zip`  
-**ZIP SHA-256：** `52a5a13190a5b4304400327a54d3b03e40e00d8029fb13930553dce664d56962`  
-**基线：** Integrity Box v54（`versionCode=54000`）  
-**已验证手机：** Redmi K70 / Android 17 / SukiSU Nova v3.0.0-r1。v1.2.0 已通过 ADB 更新到手机并真机加载验证；三个真实 Keybox 目标均未被自动改写。
+**当前版本：** `v1.5.2`（MIUIX / Material 双主题、内嵌 Tricky Addon 仓库与备份删除功能）。  
+**最新修订包：** `keybox-box-v1.5.2-hotfix-ui-patch-v2.zip`（本次 UI 修订包；真机视觉与仓库下载流程仍需实际验证）。  
+**基线：** Integrity Box v54（`versionCode=54000`）。历史 v1.2.0 真机验证记录保留在下文。
 
 ![手机真机：OMK-only 概览](tests/artifacts/real-device-overview.png)
 
@@ -85,7 +84,7 @@ v1.1.0 的核心变化是 **单一主引擎视图**：手机检测到已启用�
 | --- | --- |
 | 概览 | 只显示主引擎主卡和目标行；解析证书、状态、到期与内置备用；刷新吊销列表；未连接 Root 时只读提示 |
 | 导入 | 任意目录 XML 或扫描 `/sdcard/Download`（前 30 个）；元数据、序列号、到期、私钥类型；脱敏预览；审查后仅能安装到当前主目标 |
-| 获取 | 原版 Integrity Box 官方归档、Specter 第三方来源；只下载到私有暂存并重新检查；Tricky Addon 只打开系统浏览器 |
+| 获取 | 原版 Integrity Box 官方归档、Specter、Yurikey；Tricky Addon 仓库在 WebUI 内嵌显示，下载地址经来源校验后传回 WebUI 并进入私有暂存；不自动安装 |
 | 备份 | 只显示主目标备份；覆盖/恢复前先备份，恢复也先备份当前文件，可反向恢复 |
 | 设置 | 主目标选择；Tricky Store 专属哈希；OMK 专属 scoop 应用列表、搜索选择弹层与「隐藏系统应用」开关 |
 | Action 按钮 | 只读 `doctor` 诊断；刷入、开机、Action 都不会自动替换 Keybox |
@@ -118,7 +117,7 @@ v1.1.0 的核心变化是 **单一主引擎视图**：手机检测到已启用�
 ```
 
 - 活动 Keybox 写入为同目录临时文件 → `cmp` → `mv` → 回读；覆盖前先私有备份，备份失败不写目标；失败尝试回滚。
-- 恢复目标固定为当前主目标；隐藏引擎的旧备份不会显示或恢复。恢复前又备份当前文件，因此恢复可逆。
+- 恢复目标固定为当前主目标；隐藏引擎的旧备份不会显示或恢复。恢复前又备份当前文件，因此恢复可逆。备份列表支持逐份删除，删除前二次确认，后端再次校验目标与文件名，不能删除其它引擎的备份。
 - `uninstall.sh` 删除 `imports/`、`downloads/`、临时目录、`boot_hash`、`primary_engine`、scoop 临时文件、`apps-cache.tsv`、`apps-cache.meta`；保留备份、当前 Keybox 和状态快照。它不会卸载其它模块或删除其运行文件；已应用的本次开机属性随重启由内核值重置。
 - 在线刷新状态只从 `https://android.googleapis.com/attestation/status`；大小 ≤8 MiB、JSON 形状检查通过才替换，失败保留旧文件。
 
@@ -126,7 +125,7 @@ v1.1.0 的核心变化是 **单一主引擎视图**：手机检测到已启用�
 
 - Integrity Box 上游归档：十层 Base64 → hex → ROT13；`<Keybox`、SEC1 EC、至少 3 个真实 `<Certificate>`（不把 `<CertificateChain>` 算进去）才进暂存。需 `xxd`/BusyBox。
 - Specter：第三方目录选择与混淆 Base64 解码；只进暂存，不自动复制目标。
-- Tricky Addon：系统浏览器打开仓库，手动下载到 Download 后导入。
+- Tricky Addon：在 WebUI 内嵌显示仓库页面；通过 iframe postMessage 握手接收下载请求，只接受 HTTPS 且来源为指定仓库域名的地址。点击下载后关闭内嵌页，由 WebUI 下载到私有暂存区并进入原有审查流程，不跳转系统浏览器，也不自动安装。
 - 下载不会自动安装；只有确认弹层安装/恢复才写入当前主目标。不临时改 DNS，不关闭 TLS 校验。当前未验证真实在线下载端点。
 
 ## 7. 源码与命令
@@ -171,6 +170,13 @@ sh /data/adb/modules/keybox-box/bin/keyboxctl restore tricky 20261219-221500.xml
 `hash boot-apply` 由 `service.sh` 开机调用，不建议手动执行。`apply/restore` 末位 1 表示成功后停止 GMS/GMS unstable/Play 商店，0 不停止。
 
 来源、原文件 SHA-256、原版 v54 `toolkit/status.json` 快照哈希、修改/移除清单见 [module/NOTICE.md](module/NOTICE.md)。主要来源：[MeowDump/Integrity-Box](https://github.com/MeowDump/Integrity-Box)、[5ec1cff/TrickyStore](https://github.com/5ec1cff/TrickyStore)。哈希行为参考用户手机已安装的悲伤压缩包 bszip v.02.20 `webroot/bin/tools.sh` 的 `cmd_hash`，未复制其模块或 Keybox 内容。
+
+## 7.1 v1.5.2 UI 修订
+
+- MIUIX 与 Material 主题继续独立切换，并支持跟随系统/浅色/深色外观模式。MIUIX 有效状态胶囊按明暗模式分别配色：浅色使用浅薄荷绿底色，深色保留深绿色底色；失效、吊销、过期状态使用红色系。Material 主题不受 MIUIX 配色覆盖影响。
+- Tricky Addon Keybox Repository 改为 WebUI 内嵌页面。WebUI 与仓库通过限定来源的 iframe postMessage 握手通信；下载请求仅接受仓库同源 HTTPS 地址，点击下载后关闭内嵌页面并回到 WebUI，由 WebUI 下载到私有暂存区，再进入原有校验与审查流程。
+- 备份列表增加单份删除操作。删除前显示二次确认，后端限定当前主目标并校验备份文件名；不提供批量删除，也不触碰其它引擎的备份。
+- 本次修订仅涉及 WebUI 样式、仓库嵌入交互及备份删除入口/说明；不改变 Keybox 证书检查、引擎选择、自动更新来源策略或安装/恢复流程。
 
 ## 8. 验证记录
 
