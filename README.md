@@ -173,16 +173,27 @@ sh /data/adb/modules/keybox-box/bin/keyboxctl restore tricky 20261219-221500.xml
 
 遇到异常先看 `/data/adb/keybox-box/keybox.log`、Root 管理器模块日志和实际目标文件；不要先清备份或反复覆盖。保留现场、具体退出码和错误文本再定位。
 
-## 9. 致谢
+## 9. 致谢 | Acknowledgements
 
 感谢以下项目作者与维护者的开源工作，为本项目提供了上游基础、技术参考或设计灵感：
 
-- **MeowDump** — [Integrity-Box](https://github.com/MeowDump/Integrity-Box)：Keybox Box 的上游基础项目；本项目基于其 v54 发行版独立拆分和改写，并遵循相应开源许可证。
-- **5ec1cff** — [TrickyStore](https://github.com/5ec1cff/TrickyStore)：感谢 TrickyStore 项目及其维护工作，本项目在引擎识别和目标管理中参考了相关生态约定。
-- **Yurii0307** — [yurikey](https://github.com/Yurii0307/yurikey)：提供可选的第三方 Keybox 来源入口；本项目仅在用户主动操作时引用其远程下载地址。
-- **YuKongA** — [miuix-vue](https://github.com/YuKongA/miuix-vue)：MIUIX 主题设计 token 与配色参考。
-- **zdhxiong** — [mdui](https://github.com/zdhxiong/mdui)：Material 3 色彩角色与视觉设计参考。
+Thank you to the authors and maintainers of the following projects for their open-source work, which provided the upstream foundation, technical references, or design inspiration for this project:
+
+- **MeowDump** — [Integrity-Box](https://github.com/MeowDump/Integrity-Box)：Keybox Box 的上游基础项目；本项目基于其 v54 发行版独立拆分和改写，并遵循相应开源许可证。  
+  The upstream foundation of Keybox Box. This project is an independently extracted and modified derivative based on its v54 release and follows the applicable open-source license.
+- **5ec1cff** — [TrickyStore](https://github.com/5ec1cff/TrickyStore)：感谢 TrickyStore 项目及其维护工作，本项目在引擎识别和目标管理中参考了相关生态约定。  
+  Thanks for the TrickyStore project and its maintenance. Related ecosystem conventions were referenced for engine detection and target management.
+- **Yurii0307** — [yurikey](https://github.com/Yurii0307/yurikey)：提供可选的第三方 Keybox 来源入口；本项目仅在用户主动操作时引用其远程下载地址。  
+  Provides an optional third-party Keybox source entry. This project only references its remote download URL when explicitly initiated by the user.
+- **YuKongA** — [miuix-vue](https://github.com/YuKongA/miuix-vue)：MIUIX 主题设计 token 与配色参考。  
+  Referenced for MIUIX theme design tokens and color choices.
+- **zdhxiong** — [mdui](https://github.com/zdhxiong/mdui)：Material 3 色彩角色与视觉设计参考。  
+  Referenced for Material 3 color roles and visual design.
 
 同时感谢 Android Root、KernelSU、KeyMint/TEE 与开源安全工具社区的开发者和测试者。若有遗漏或归属信息需要修正，欢迎通过 Issue 提出。
 
+We also thank the developers and testers in the Android Root, KernelSU, KeyMint/TEE, and open-source security-tool communities. If an attribution is missing or needs correction, please let us know by opening an Issue.
+
 以上致谢不代表这些项目或作者参与了 Keybox Box 的开发，也不表示其对本项目提供官方背书。各项目的代码、商标与许可证仍归其原作者或维护组织所有；具体来源与复用范围以 `module/NOTICE.md` 为准。
+
+These acknowledgements do not imply that the listed projects or authors participated in the development of Keybox Box, nor do they constitute an endorsement. The code, trademarks, and licenses of each project remain with their respective authors or maintainers. See `module/NOTICE.md` for details of source materials and reuse.
