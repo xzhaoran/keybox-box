@@ -2,6 +2,14 @@
 
 **Language:** [简体中文](README.md) | English
 
+<p align="center">
+  <img src="Screenshot_2026-12-21-00-44-46-880_com.sukisu.nova.jpg" width="320" alt="MIUIX dark mode — invalid status" />
+  <img src="Screenshot_2026-12-21-00-45-15-753_com.sukisu.nova.jpg" width="320" alt="Material light mode — valid status" />
+</p>
+<p align="center">
+  <sub>MIUIX dark mode · Invalid status　|　Material light mode · Valid status</sub>
+</p>
+
 An unofficial derivative independently extracted from Integrity Box v54 (GPL-3.0-or-later). The module ID is `keybox-box`, and its state directory is `/data/adb/keybox-box`. It does not depend on `integrity-box` or `/data/adb/Box-Brain`. Neither of the two original ZIP archives was modified.
 
 **Current version:** `v1.5.2` (MIUIX / Material dual themes, embedded Tricky Addon repository, and backup deletion).  
