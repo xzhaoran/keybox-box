@@ -1,6 +1,0 @@
-id=keybox-box
-name=Keybox Box
-version=v1.2.0
-versionCode=12000
-author=MeowDump (original) / Keybox Box standalone extraction
-description=Standalone Keybox manager extracted from Integrity Box: local import, status and expiry checks, backups and explicit-confirm install/restore.
