@@ -1,5 +1,7 @@
 # Keybox Box v1.5.2 — 独立 Keybox 管理器
 
+**语言 / Language:** 简体中文 | [English](README_EN.md)
+
 从 Integrity Box v54 拆出的非官方衍生版（GPL-3.0-or-later）。模块 ID 是 `keybox-box`，状态目录是 `/data/adb/keybox-box`；不依赖 `integrity-box` 或 `/data/adb/Box-Brain`。原版两个 ZIP 均未被修改。
 
 **当前版本：** `v1.5.2`（MIUIX / Material 双主题、内嵌 Tricky Addon 仓库与备份删除功能）。  
